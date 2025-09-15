@@ -1,115 +1,213 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import OrientationGate from "@/components/OrientationGate";
+import { preloadImages } from "@/lib/preloadImages";
+import { GAME_ASSETS } from "@/lib/assets";
+import { appColor } from "@/Constant/colors";
+import { motion, useSpring, useReducedMotion, useTransform } from "framer-motion";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+export default function Boot() {
+  const router = useRouter();
+  const urls = useMemo(
+    () => Array.from(new Set(GAME_ASSETS.map((a) => a.url))),
+    []
+  );
+  const [pct, setPct] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+  // Smooth out the progress bar width
+  const progress = useSpring(0, { stiffness: 220, damping: 28, mass: 0.6 });
 
-export default function Home() {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await preloadImages(urls, {
+        concurrency: 10,
+        crossOrigin: "anonymous",
+        onProgress: (loaded, total) => {
+          if (!cancelled) setPct(Math.round((loaded / total) * 100));
+        },
+      });
+      if (!cancelled) router.replace("/login");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [urls, router]);
+
+  useEffect(() => {
+    progress.set(pct);
+  }, [pct, progress]);
+  const progressWidth = useTransform(progress, (v) => `${v}%`);
+  const sparkLeft = useTransform(progress, (v) => `calc(${v}% - 8px)`);
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20`}
-    >
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/pages/index.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+    <OrientationGate>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100vh", // dynamic vh for mobile
+          overflow: "hidden",
+          background:
+            "radial-gradient(1200px 800px at 75% -10%, rgba(255,255,255,.45), transparent), radial-gradient(1200px 800px at 20% 110%, rgba(255,255,255,.35), transparent), linear-gradient(180deg, #ffffff 0%, #f6f7fb 100%)",
+        }}
+      >
+        {/* Soft animated blobs (super subtle) */}
+        {!prefersReducedMotion && (
+          <>
+            <motion.div
+              aria-hidden
+              initial={{ x: "-15%", y: "-10%" }}
+              animate={{ x: ["-15%", "-12%", "-15%"], y: ["-10%", "-6%", "-10%"] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "40vw",
+                height: "40vw",
+                borderRadius: "50%",
+                filter: "blur(40px)",
+                background: `radial-gradient(closest-side, ${appColor.mainColor}33, transparent)`,
+                pointerEvents: "none",
+              }}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <motion.div
+              aria-hidden
+              initial={{ x: "55%", y: "60%" }}
+              animate={{ x: ["55%", "58%", "55%"], y: ["60%", "64%", "60%"] }}
+              transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+              style={{
+                position: "absolute",
+                bottom: 0,
+                right: 0,
+                width: "38vw",
+                height: "38vw",
+                borderRadius: "50%",
+                filter: "blur(42px)",
+                background: "radial-gradient(closest-side, rgba(0,0,0,0.08), transparent)",
+                pointerEvents: "none",
+              }}
+            />
+          </>
+        )}
+
+        {/* Center content */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "grid",
+            placeItems: "center",
+            padding: "24px",
+          }}
+        >
+          <div
+            style={{
+              width: "min(86vw, 480px)",
+              borderRadius: 24,
+              padding: "28px 24px",
+              background: "rgba(255,255,255,0.7)",
+              boxShadow:
+                "0 8px 30px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+            }}
           >
-            Read our docs
-          </a>
+            {/* Title */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              style={{ textAlign: "center", marginBottom: 14 }}
+            >
+              <div
+                style={{
+                  fontSize: "clamp(20px, 3.2vw, 28px)",
+                  fontWeight: 800,
+                  color: appColor.mainColor,
+                  letterSpacing: 0.2,
+                }}
+              >
+                Preparing your experience…
+              </div>
+              <div
+                style={{
+                  opacity: 0.7,
+                  fontSize: "clamp(12px, 2.4vw, 14px)",
+                  marginTop: 6,
+                }}
+              >
+                Loading assets: <strong>{pct}%</strong>
+              </div>
+            </motion.div>
+
+            {/* Progress bar */}
+            <div
+              aria-label="Loading progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              style={{
+                position: "relative",
+                height: 14,
+                borderRadius: 999,
+                overflow: "hidden",
+                background:
+                  "linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.04))",
+                boxShadow: "inset 0 2px 4px rgba(0,0,0,0.05)",
+              }}
+            >
+              {/* fill */}
+              <motion.div
+                style={{
+                  height: "100%",
+                  width: progressWidth,
+                  background: `linear-gradient(90deg, ${appColor.mainColor}, #7aa8ff)`,
+                  boxShadow:
+                    "0 0 24px rgba(86,126,255,0.35), inset 0 0 8px rgba(255,255,255,0.45)",
+                }}
+                transition={{ type: "spring", stiffness: 220, damping: 28 }}
+              />
+
+              {/* spark riding the bar */}
+              {!prefersReducedMotion && (
+                <motion.div
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    top: "50%",
+                    left: sparkLeft,
+                    transform: "translateY(-50%)",
+                    width: 16,
+                    height: 16,
+                    borderRadius: "50%",
+                    background: "#fff",
+                    boxShadow:
+                      "0 0 0 2px rgba(255,255,255,0.5), 0 0 24px rgba(122,168,255,0.9)",
+                  }}
+                />
+              )}
+            </div>
+
+            {/* Tiny helper text */}
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.1 }}
+              style={{
+                marginTop: 12,
+                textAlign: "center",
+                fontSize: 12,
+                opacity: 0.6,
+              }}
+            >
+              Tip: rotate your device for the best view.
+            </motion.div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </OrientationGate>
   );
 }

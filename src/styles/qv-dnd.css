@@ -1,0 +1,10 @@
+/* Make the wrapper the drag source; prevent the inner <img> from hijacking drag */
+.qv-draggable {
+    -webkit-user-drag: element;
+    user-select: none;
+  }
+  
+  .qv-draggable img {
+    -webkit-user-drag: none;
+  }
+  
