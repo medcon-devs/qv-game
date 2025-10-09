@@ -243,7 +243,20 @@ export const GAME_ASSETS: GameAsset[] = [
         name: "result_bk",
 
         url: "https://res.cloudinary.com/medcon-dam/image/upload/v1757599668/qv_game/Outro_BG_g3isqj.png"
+    },
+    {
+        name: "retry_popup",
+        url: "https://res.cloudinary.com/medcon-dam/image/upload/v1758272562/qv_game/Retry_Pop_Up_ddoema.png"
+    },
+    {
+        name: "yes_btn",
+        url: "https://res.cloudinary.com/medcon-dam/image/upload/v1758272561/qv_game/Button_Yes_cea0wf.png"
+    },
+    {
+        name: "no_btn",
+        url: "https://res.cloudinary.com/medcon-dam/image/upload/v1758272560/qv_game/Button_No_cvp4cx.png"
     }
+
 ];
 
 
@@ -260,7 +273,10 @@ const FALLBACK_1PX =
 
 export function asset(name: AssetName): string {
     const url = ASSETS[name];
-    if (!url && process.env.NODE_ENV !== "production") {
+    if (!url
+        
+        // && process.env.NODE_ENV !== "production"
+    ) {
         // eslint-disable-next-line no-console
         console.error(`Missing asset "${name}". Available:`, Object.keys(ASSETS));
     }

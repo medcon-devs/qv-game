@@ -62,8 +62,9 @@ export default function Login() {
         <Box
           sx={{
             position: "relative",
-            width: "100vw",
-            height: {md:'100vh',xs:"100dvh"},
+            width: 1,
+            // maxWidth:"200vh",
+            height: "100vh",
             display: "grid",
             placeItems: "center",
             p: 2,
@@ -71,7 +72,8 @@ export default function Login() {
         >
           <Box
             sx={{
-              width: "min(80vw, 720px)",
+              // width: "min(80vw, 720px)",
+              width:"80%",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -84,12 +86,12 @@ export default function Login() {
                 textAlign: "center",
                 lineHeight: 1.05,
                 m: 0,
-                fontSize: "5vw",
+                fontSize: {md:"5vw",xs:"19px"}
               }}
             >
               <strong>Eczema Skin</strong>
               <br />
-              <span style={{ fontSize: "4vw" }}>Challenge</span>
+              <strong>Challenge</strong>
             </Typography>
 
             <Box
@@ -104,9 +106,10 @@ export default function Login() {
                 width: "100%",
                 display: "flex",
                 flexDirection: "column",
+                // bgcolor:"red",
                 bgcolor: "rgba(255,255,255,0.7)",
                 mt: 1,
-                p: "20px 10px",
+                p: "10px 10px",
                 borderRadius: 3,
               }}
               onKeyDown={(e) => {
@@ -127,6 +130,7 @@ export default function Login() {
                 variant="outlined"
                 InputProps={{
                   sx: {
+                    m:0,
                     borderRadius: 9999,
                     background: "rgba(255,255,255,0.65)",
                     backdropFilter: "blur(4px)",
@@ -160,10 +164,11 @@ export default function Login() {
                 variant="outlined"
                 InputProps={{
                   sx: {
+                    m:0,
                     borderRadius: 9999,
                     background: "rgba(255,255,255,0.65)",
                     backdropFilter: "blur(4px)",
-                    height: "7vh",
+                    height: {md:"7vh",xs:"7dvh"},
                     maxHeight: "56px", // <- fixed casing
                     px: 2.5,
                     "& .MuiOutlinedInput-notchedOutline": {
@@ -194,8 +199,8 @@ export default function Login() {
             >
               <ImageButton
                 imageKey="play_btn"
-                width="22vw"
-                height="8vh"
+                width="22%"
+                height="6vh"
                 onClick={() => {
                   setTouched({ name: true, email: true });
                   handleSubmit();

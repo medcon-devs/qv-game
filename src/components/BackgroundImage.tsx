@@ -22,7 +22,8 @@ export default function BackgroundImage({ image, children, stretch = true, with_
         position: "relative",       // so absolute children can be anchored
         width: "100%",
         height: "100%",
-        minHeight: {md:"100vh" ,xs:"100dvh"},
+    
+        minHeight: 1,
         backgroundImage: `url(${bg})`,
         backgroundSize: stretch ? "100% 100%" : "cover", // default = stretch
         backgroundPosition: "center",
@@ -46,7 +47,7 @@ export default function BackgroundImage({ image, children, stretch = true, with_
       {with_info ? (<InstructionOverlay
         top="6%"
         left="3%"
-        size="5vw"
+        size="10%"
       />) : <Box></Box>}
       {children}
     </Box>

@@ -176,11 +176,15 @@ export default function OrientationGate({ children }: { children: React.ReactNod
 
   return (
     <>
+    {/* <main className="safe-area"> */}
       <div
         className="app-root"
         style={{
-          width: "100%",
-          height: rootHeight,
+          margin:"auto",
+          width: "100vw",
+          // maxWidth:"200vh",
+          height: "100%",
+          minHeight: "400px",
           // keep content off the notch/home bar
           paddingTop: "env(safe-area-inset-top)",
           paddingBottom: "env(safe-area-inset-bottom)",
@@ -214,6 +218,7 @@ export default function OrientationGate({ children }: { children: React.ReactNod
           </div>
         </div>
       )}
+      {/* </main> */}
     </>
   );
 }

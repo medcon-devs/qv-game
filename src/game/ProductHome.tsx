@@ -66,9 +66,9 @@ import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
 import ImageButton from '@/components/ImageButton';
 import React from 'react';
-import { ItemInstance } from './constants';
-import { asset } from '@/lib/assets';
+import { ItemInstance, SlotKey } from './constants';
 import ProductPreviewModal from './ProductPreviewModal';
+import { useTouchDnD } from './useTouchDnD';
 
 type Props = {
   bgUrl: string;
@@ -78,21 +78,33 @@ type Props = {
   onDragStart: (e: React.DragEvent, item: ItemInstance) => void;
   onDragOver: (e: React.DragEvent) => void;
   onDropBackToHome: (homeIndex: number) => (e: React.DragEvent) => void;
+
+  // touch fallback
+  isTouch: boolean;
+  performDropToSlot: (slot: SlotKey, item: ItemInstance) => void;
+  performReturnHome: (item: ItemInstance) => void;
 };
 
 export default function ProductHome({
-  bgUrl, item, homeIndex, locked, onDragStart, onDragOver, onDropBackToHome,
+  bgUrl, item, homeIndex, locked,
+  onDragStart, onDragOver, onDropBackToHome,
+  isTouch, performDropToSlot, performReturnHome,
 }: Props) {
   const [open, setOpen] = React.useState(false);
 
-  // If you store desc images with a "_desc" suffix, this resolves it.
-  const descUrl = React.useMemo(() => (item ? asset(`${item.pid}_desc`) : ''), [item]);
+  const touchDnD = useTouchDnD({
+    enabled: !locked && !!item && isTouch && !open,
+    item: item || null,
+    onDropToSlot: performDropToSlot,
+    onReturnHome: performReturnHome,
+  });
 
   return (
     <Box
       sx={{
         backgroundImage: `url(${bgUrl})`,
         width: '12vw',
+        maxWidth:"25vh",
         height: '20vh',
         backgroundSize: 'contain',
         backgroundRepeat: 'no-repeat',
@@ -106,35 +118,39 @@ export default function ProductHome({
       {item && (
         <>
           <motion.div
-            style={{ width: '11vw', height: '19vh', margin: 'auto', display: 'grid', placeItems: 'center' }}
+            style={{ width: '12vw',maxWidth:"25vh",  height: '19vh', margin: 'auto', display: 'grid', placeItems: 'center' }}
             whileHover={!locked ? { scale: 1.05, y: -6 } : {}}
             whileTap={!locked ? { scale: 0.98 } : {}}
             transition={{ type: 'spring', stiffness: 350, damping: 22 }}
+            
           >
-            {/* Draggable wrapper */}
+            {/* Make the WRAPPER the draggable element. */}
             <div
-              className="qv-draggable"
-              draggable={!locked && !open} // disable drag while popup open
-              onDragStart={(e) => !locked && !open && onDragStart(e, item)}
-              style={{ width: '11vw', height: '19vh', display: 'grid', placeItems: 'center', userSelect: 'none' }}
+              className="qv-draghandle"
+              draggable={!locked && !isTouch && !open}
+              onDragStart={(e) => !locked && !isTouch && onDragStart(e, item)}
+              // attach instant pointer-drag on touch
+              {...(isTouch ? touchDnD : {})}
+              style={{width: '12vw', maxWidth:"25vh",height: '19vh', display: 'grid', placeItems: 'center', userSelect: 'none' }}
             >
+              {/* Background-image button (no native img drag) */}
               <ImageButton
                 imageKey={item.pid}
                 imageUrl={item.img}
-                width={'11vw'}
+                width={'100%'}
                 height={'19vh'}
                 margin={'auto'}
-                onClick={() => setOpen(true)} // 👉 open the popup
+                
+                // maxwidth={"25vh"}
+                onClick={() => setOpen(true)}
               />
             </div>
           </motion.div>
 
-          {/* Popup */}
           <ProductPreviewModal
             open={open}
             onClose={() => setOpen(false)}
             mainSrc={item.pid}
-            
           />
         </>
       )}

@@ -38,3 +38,33 @@ body {
   box-sizing: border-box;
 }
 
+.qv-nodrag {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none; /* the wrapper will receive the pointer */
+}
+
+/* the element you drag with on touch */
+.qv-draghandle {
+  touch-action: none;    /* critical: let pointer events control the gesture */
+  cursor: grab;
+}
+.qv-draghandle:active { cursor: grabbing; }
+
+:root {
+  --safe-h: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.safe-area {
+  min-height: var(--safe-h);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.qv-nd {
+  -webkit-user-drag: none;  /* stop Safari native image drag */
+  user-select: none;
+  touch-action: none;       /* smoother pointer DnD on touch */
+}
